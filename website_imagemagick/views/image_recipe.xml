@@ -84,11 +84,11 @@
                             </page>
                             <page string="Parameters">
                                 <field name="param_ids" nolabel="1" widget="one2many_list" colspan="4">
-                    <tree editable="bottom" string="Parameters">
+                    <list editable="bottom" string="Parameters">
                                         <field name="name"/>
                                         <field name="device_type"/>
                                         <field name="value"/>
-                    </tree>
+                    </list>
                   </field>
 
                             </page>
@@ -104,11 +104,11 @@
             <field name="model">image.recipe</field>
             <field name="type">tree</field>
             <field name="arch" type="xml">
-                <tree>
+                <list>
                     <field name="name"/>
                     <field name="param_list"/>
                 <!--     <field name="website_published"/> -->
-                </tree>
+                </list>
             </field>
         </record>
 
@@ -139,12 +139,12 @@
             <field name="model">image.recipe.param</field>
             <field name="type">tree</field>
             <field name="arch" type="xml">
-                <tree>
+                <list>
                     <field name="name"/>
                     <field name="device_type"/>
                     <field name="value"/>
                     <field name="recipe_id"/>
-                </tree>
+                </list>
             </field>
         </record>
 
@@ -153,7 +153,7 @@
             <field name="name">Image Recipe</field>
             <field name="res_model">image.recipe</field>
             <field name="binding_view_types">form</field>
-            <field name="view_mode">kanban,tree,form</field>
+            <field name="view_mode">kanban,list,form</field>
             <field name="view_id" ref="image_recipe_kanban_view"/>
             <field name="context">{"search_default_current": 1}</field>
         </record>

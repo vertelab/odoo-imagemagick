@@ -20,7 +20,7 @@
 ##############################################################################
 {
     'name': 'Image: Imagemagick: Website',
-    'version': '1.0',
+    'version': '18.0.1.0',
     'summary': 'Advanced Image handling',
     'category': 'Technical',
     'description': 
