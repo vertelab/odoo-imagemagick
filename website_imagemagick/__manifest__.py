@@ -43,10 +43,8 @@
     'repository': 'https://github.com/vertelab/odoo-imagemagick',
     'depends': ['base', 'website'],
     'external_dependencies': {
-        'python': ['wand', ],
-
-        #'bin': ['imagemagick'], this is a quick fix, somebody who how this module should have at it.
-        # sudo apt install python3-wand
+        'python': ['wand'],
+        'bin': ['convert'],
     },
     'data': [
         'website_imagemagick_data.xml',

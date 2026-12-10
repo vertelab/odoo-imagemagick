@@ -1,1 +1,2 @@
 wand
+# System dependency (apt): imagemagick — provides libMagickWand, required by wand

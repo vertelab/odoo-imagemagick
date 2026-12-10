@@ -7,6 +7,20 @@ This module requied a python library called Wand. Install Wand to your machine b
 	
 	$ sudo pip3 install Wand
 
+## Installation
+
+`wand` is only a Python binding. It loads the ImageMagick shared libraries
+(`libMagickWand`) at import time and fails with
+`ImportError: MagickWand shared library not found` if they are missing.
+The ImageMagick binaries must therefore be installed on the system as well:
+
+	$ sudo apt install imagemagick
+	$ pip3 install -r requirements.txt
+
+The module declares `convert` (the ImageMagick CLI binary) as an external
+binary dependency, so Odoo refuses to install it on a machine without
+ImageMagick instead of crashing later.
+
 
 You need to specify recipes first in your database. By doing that, you can go to "Settings" -> "Configuration" -> "Image Recipe". You can find all Wand methods in http://docs.wand-py.org/en/0.4.1/index.html.
 And wand document in https://media.readthedocs.org/pdf/wand/0.3-maintenance/wand.pdf
