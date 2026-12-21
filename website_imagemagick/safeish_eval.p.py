@@ -133,10 +133,12 @@ def safe_eval(expr, globals_dict=None, locals_dict=None, mode="eval", nocopy=Fal
     c = test_expr(expr, _SAFE_OPCODES, mode=mode)
     try:
         return eval(c, globals_dict, locals_dict)
+# #if VERSION < "18.0"
     except odoo.exceptions.except_orm:
         raise
     except odoo.exceptions.Warning:
         raise
+# #endif
     except odoo.exceptions.RedirectWarning:
         raise
     except odoo.exceptions.AccessDenied:
