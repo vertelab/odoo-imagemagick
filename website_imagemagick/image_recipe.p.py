@@ -24,6 +24,9 @@ from odoo import models, fields, api, _
 from odoo.exceptions import RedirectWarning
 from odoo import http
 from odoo.http import request, STATIC_CACHE
+# #if VERSION >= "18.0"
+from odoo.http import Stream
+# #endif
 from datetime import datetime
 from odoo.modules import get_module_resource, get_module_path
 import werkzeug
@@ -50,6 +53,29 @@ import logging
 _logger = logging.getLogger(__name__)
 
 # https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/image-optimization#selecting-the-right-image-format
+
+# #if VERSION >= "18.0"
+def _send_bytes(data, mimetype=None, filename=None, mtime=None):
+    """Return a response streaming ``data`` (bytes).
+
+    Odoo 18 removed ``odoo.http.send_file``; the replacement is
+    ``odoo.http.Stream``.  ``Stream.get_response()`` builds the response and
+    honours mimetype, download name and last-modified.
+    """
+    stream = Stream(
+        type='data',
+        data=data,
+        mimetype=mimetype,
+        download_name=filename,
+        last_modified=mtime,
+        etag=True,
+    )
+    return stream.get_response()
+# #else
+def _send_bytes(data, mimetype=None, filename=None, mtime=None):
+    return http.send_file(BytesIO(data), mimetype=mimetype, filename=filename, mtime=mtime)
+# #endif
+
 
 class Image(Image):
     def is_landscape(self):
@@ -94,7 +120,7 @@ class website_imagemagic(http.Controller):
             recipe = request.env.ref(recipe_ref) # 'imagemagick.my_recipe'
         if url:
             return recipe.send_file(url='/'.join(get_module_path(url.split('/')[0]).split('/')[0:-1]) + '/' + url)
-        return http.send_file(StringIO(recipe.run(Image(filename=get_module_path('web') + '/static/src/img/placeholder.png')).make_blob(format=recipe.image_format if recipe.image_format else 'png')))
+        return _send_bytes(recipe.run(Image(filename=get_module_path('web') + '/static/src/img/placeholder.png')).make_blob(format=recipe.image_format if recipe.image_format else 'png'))
 
     # this controller will control url: /imagefield/model_id/field_id/obj_id/ref/recipe_ref or /imagefield/model_id/field_id/obj_id/id/recipe_id
     @http.route([
@@ -436,7 +462,7 @@ class image_recipe(models.Model):
             #o = self.env[model].sudo().browse(int(id if id.isdigit() else 0))
             o = self.env[model].sudo().search_read([('id','=',id)],[field])
             if not o:
-                return http.send_file(BytesIO(self.run(Image(filename=get_module_path('web') + '/static/src/img/placeholder.png')).make_blob(format=self.image_format if self.image_format else 'png')), mimetype=mimetype)
+                return _send_bytes(self.run(Image(filename=get_module_path('web') + '/static/src/img/placeholder.png')).make_blob(format=self.image_format if self.image_format else 'png'), mimetype=mimetype)
             o = o[0]
 
             if self.image_format == 'progressive_jpeg':
@@ -450,16 +476,16 @@ class image_recipe(models.Model):
                 img = open(f"/tmp/{unique_filename}", "r+b")
                 os.remove(f"/tmp/{unique_filename}")
                 mimetype = "image/jpg"
-                return http.send_file(img, mimetype=mimetype, filename=field)
+                return _send_bytes(img.read(), mimetype=mimetype, filename=field)
             else:
-                return http.send_file(BytesIO(self.run(Image(blob=codecs.decode(o[field], 'base64'))).make_blob(format=self.image_format or 'jpg')), mimetype=mimetype, filename=field)
+                return _send_bytes(self.run(Image(blob=codecs.decode(o[field], 'base64'))).make_blob(format=self.image_format or 'jpg'), mimetype=mimetype, filename=field)
 
         if attachment:
             #_logger.warning('<<<<<<<<<<<<<< attachment >>>>>>>>>>>>>>>>: %s' % attachment)
             # ~ return http.send_file(BytesIO(self.run(Image(blob=codecs.decode(o[field], 'base64'))).make_blob(format=self.image_format or 'png')), mimetype=mimetype, filename=attachment.datas_fname, mtime=self.get_mtime(attachment))
-            return http.send_file(BytesIO(self.run(self.attachment_to_img(attachment)).make_blob(format=self.image_format or 'png')), mimetype=mimetype, filename=attachment.datas_fname, mtime=self.get_mtime(attachment))
+            return _send_bytes(self.run(self.attachment_to_img(attachment)).make_blob(format=self.image_format or 'png'), mimetype=mimetype, filename=attachment.datas_fname, mtime=self.get_mtime(attachment))
         #~ return http.send_file(self.run(self.url_to_img(url)), filename=url)
-        return http.send_file(BytesIO(self.run(Image(filename=url)).make_blob(format=self.image_format or 'png')),mimetype=mimetype)
+        return _send_bytes(self.run(Image(filename=url)).make_blob(format=self.image_format or 'png'), mimetype=mimetype)
 
     @api.model
     def get_mimetype(self, attachment=None, model=None, field=None, id=None):
